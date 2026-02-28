@@ -468,3 +468,30 @@ sudo cat /mnt/broken-vol/var/log/messages | tail -50
 # Chroot into broken OS
 sudo chroot /mnt/broken-vol /bin/bash
 ```
+
+🗺️ Full Troubleshooting Decision Tree
+
+```bash
+Instance Unreachable?
+│
+├── Can you PING it?
+│   ├── NO  → Check Security Group, NACL, Route Table, IGW (AWS level)
+│   └── YES → OS is up but SSH failing
+│
+├── SSH Connection Refused (port 22)?
+│   ├── Check Security Group → port 22 open?
+│   └── Check sshd running → /etc/ssh/sshd_config corrupt?
+│
+├── SSH Permission Denied?
+│   ├── Wrong key? → Check authorized_keys
+│   ├── Wrong user? → ec2-user vs ubuntu vs admin
+│   └── Wrong permissions? → chmod 600 authorized_keys
+│
+├── Instance Not Booting?
+│   ├── Check console output → AWS Console → Get System Log
+│   ├── fstab issue?  → EBS Rescue → fix /etc/fstab
+│   ├── Kernel panic? → EBS Rescue → check /var/log/messages
+│   └── Filesystem corrupt? → xfs_repair / e2fsck
+│
+└── All else fails?
+    └── EBS Volume Rescue Method ← What we practised! ✅
